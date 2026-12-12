@@ -15,9 +15,8 @@ blueprint:
       name: Charger
       description: Entity that controls supplying power to the device
       selector:
-        target:
-          entity:
-            domain: switch
+        entity:
+          domain: switch
     low_battery:
       name: Low Battery
       description: Battery below which the device should be charged
@@ -66,19 +65,28 @@ trigger:
 action:
 - choose:
   - conditions:
-    - condition: numeric_state
-      entity_id: !input 'device_battery'
-      above: !input 'charged_battery'
+    - condition: and
+      conditions:
+        - condition: numeric_state
+          entity_id: !input 'device_battery'
+          above: !input 'charged_battery'
+        - condition: state
+          entity_id: !input 'device_charger'
+          state: "on"
     sequence:
       - service: homeassistant.turn_off
-        target: !input 'device_charger'
-  default:
-    - service: homeassistant.turn_on
-      target: !input 'device_charger'
-    - wait_for_trigger:
-      - platform: numeric_state
-        entity_id: !input 'device_battery'
-        above: !input 'charged_battery'
-      continue_on_timeout: false
-    - service: homeassistant.turn_off
-      target: !input 'device_charger'
+        target:
+          entity_id: !input 'device_charger'
+  - conditions:
+    - condition: and
+      conditions:
+        - condition: numeric_state
+          entity_id: !input 'device_battery'
+          below: !input 'low_battery'
+        - condition: state
+          entity_id: !input 'device_charger'
+          state: "off"
+    sequence:
+      - service: homeassistant.turn_on
+        target:
+          entity_id: !input 'device_charger'
