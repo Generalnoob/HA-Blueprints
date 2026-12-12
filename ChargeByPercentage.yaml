@@ -39,18 +39,22 @@ blueprint:
           unit_of_measurement: percentage
           mode: slider
           step: 1.0
-    Time_Recurrance:
-      name: Recurrence Time
-      description: Time interval for the automation
+    time_recurrence:
+      name: Recurrence interval
+      description: Minutes between battery checks
       selector:
         number:
-          minutes: 2
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+          mode: slider
+          step: 1
   source_url: https://github.com/Generalnoob/HA-Blueprints/ChargeByPercentage.yaml
 mode: single
 max_exceeded: silent
 trigger:
 - trigger: time_pattern
-    minutes: !input 'Time_Recurrance'
+  minutes: !input 'time_recurrence'
 - platform: numeric_state
   entity_id: !input 'device_battery'
   below: !input 'low_battery'
