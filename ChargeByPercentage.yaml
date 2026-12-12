@@ -52,9 +52,11 @@ blueprint:
   source_url: https://github.com/Generalnoob/HA-Blueprints/ChargeByPercentage.yaml
 mode: single
 max_exceeded: silent
+trigger_variables:
+  recurrence_minutes: !input 'time_recurrence'
 trigger:
 - trigger: time_pattern
-  minutes: !input 'time_recurrence'
+  minutes: "/{{ recurrence_minutes }}"
 - platform: numeric_state
   entity_id: !input 'device_battery'
   below: !input 'low_battery'
