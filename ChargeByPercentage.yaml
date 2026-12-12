@@ -1,5 +1,5 @@
 blueprint:
-  name: Charge By Percentage
+  name: Charge By Percentage v0.2
   description: Charges a device until a percentage and then turns off until percentage
     drops below a defined point.
   domain: automation
