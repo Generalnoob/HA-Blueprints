@@ -51,41 +51,44 @@ blueprint:
   source_url: https://github.com/Generalnoob/HA-Blueprints/ChargeByPercentage.yaml
 mode: single
 max_exceeded: silent
-trigger_variables:
+variables:
   recurrence_minutes: !input 'time_recurrence'
 trigger:
 - trigger: time_pattern
-  minutes: "/{{ recurrence_minutes }}"
+  minutes: "/1"
+  id: interval_check
 - platform: numeric_state
   entity_id: !input 'device_battery'
   below: !input 'low_battery'
+  id: low_battery
 - platform: numeric_state
   entity_id: !input 'device_battery'
   above: !input 'charged_battery'
+  id: charged_battery
 action:
 - choose:
   - conditions:
-    - condition: and
-      conditions:
-        - condition: numeric_state
-          entity_id: !input 'device_battery'
-          above: !input 'charged_battery'
-        - condition: state
-          entity_id: !input 'device_charger'
-          state: "on"
+    - condition: numeric_state
+      entity_id: !input 'device_battery'
+      above: !input 'charged_battery'
+    - condition: state
+      entity_id: !input 'device_charger'
+      state: "on"
+    - condition: template
+      value_template: "{{ trigger.id != 'interval_check' or now().minute % recurrence_minutes == 0 }}"
     sequence:
       - service: homeassistant.turn_off
         target:
           entity_id: !input 'device_charger'
   - conditions:
-    - condition: and
-      conditions:
-        - condition: numeric_state
-          entity_id: !input 'device_battery'
-          below: !input 'low_battery'
-        - condition: state
-          entity_id: !input 'device_charger'
-          state: "off"
+    - condition: numeric_state
+      entity_id: !input 'device_battery'
+      below: !input 'low_battery'
+    - condition: state
+      entity_id: !input 'device_charger'
+      state: "off"
+    - condition: template
+      value_template: "{{ trigger.id != 'interval_check' or now().minute % recurrence_minutes == 0 }}"
     sequence:
       - service: homeassistant.turn_on
         target:
